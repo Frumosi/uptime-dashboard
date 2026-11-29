@@ -5,7 +5,7 @@
 
 A self-hosted website monitor and public status page. It checks my websites every 5 minutes, records uptime and response times, draws 90-day history and latency charts, and emails me when a site goes down and again when it recovers.
 
-**Live status page:** _LIVE_URL_
+**Live status page:** https://uptime-dashboard-amber.vercel.app
 
 Runs entirely on free tiers: Vercel (hosting), Neon (Postgres), Resend (email) and GitHub Actions (scheduler).
 
@@ -117,7 +117,7 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/c
 
    | Name | Value |
    |---|---|
-   | `NEXT_PUBLIC_SITE_URL` | Your live URL, e.g. `https://my-status.vercel.app` |
+   | `NEXT_PUBLIC_SITE_URL` | Your live URL, e.g. `https://my-status.vercel.app` (use the project's public `*.vercel.app` production domain) |
    | `ADMIN_PASSWORD` | A long password for `/admin` |
    | `AUTH_SECRET` | `openssl rand -base64 32` |
    | `CRON_SECRET` | `openssl rand -hex 32` |
