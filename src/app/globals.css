@@ -1,0 +1,45 @@
+/* Theme colours: change --brand to restyle the whole site. */
+:root {
+  --brand: #4f46e5;
+  --brand-hover: #4338ca;
+  --brand-contrast: #ffffff;
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --muted: #475569;
+  --surface: #f8fafc;
+  --border: #e2e8f0;
+  --chart: #4f46e5;
+  /* Status colours: reserved for up/down, always shown with a word or icon too. */
+  --good: #0aac23;
+  --warn: #fbb315;
+  --bad: #dc3c3d;
+  --none: #94a3b8;
+  --none-bar: #e2e8f0;
+  --good-text: #006c10;
+  --bad-text: #b42318;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1020;
+    --fg: #e2e8f0;
+    --muted: #94a3b8;
+    --surface: #131a2e;
+    --border: #1f2a44;
+    --chart: #818cf8;
+    --none-bar: #253049;
+    --good-text: #53c556;
+    --bad-text: #ff6b6b;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-geist-sans), system-ui, sans-serif; line-height: 1.6;
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+main { flex: 1; }
+a { color: var(--brand); }
+h1, h2, h3 { line-height: 1.2; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
