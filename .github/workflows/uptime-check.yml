@@ -37,8 +37,22 @@ jobs:
             echo "::warning::Set the APP_URL and CRON_SECRET repository secrets to enable checks."
             exit 0
           fi
-          response=$(curl --silent --show-error --fail-with-body --max-time 120 --retry 2 --retry-delay 10 \
+          APP_URL="${APP_URL%/}"   # tolerate a trailing slash
+          code=$(curl --silent --show-error --max-time 120 --retry 2 --retry-delay 10 \
+            -o response.json -w "%{http_code}" \
             -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/check")
-          echo "$response" | jq '{checked, up, down, alerts, durationMs}'
-          echo "### Uptime check" >> "$GITHUB_STEP_SUMMARY"
-          echo "$response" | jq -r '"| Site | Result | Response |\n|---|---|---|", (.results[] | "| \(.name) | \(if .ok then "✅ Up" else "🔴 Down: \(.error)" end) | \(.responseMs) ms |")' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != "200" ]; then
+            echo "::error::Check endpoint returned HTTP $code"
+            if grep -qi "vercel" response.json && ! jq -e . response.json >/dev/null 2>&1; then
+              echo "::error::The response is a Vercel login page. APP_URL must be the public production domain, not a protected deployment URL."
+            else
+              head -c 500 response.json; echo
+            fi
+            [ "$code" = "401" ] && echo "::error::If the response says Unauthorized, CRON_SECRET in GitHub doesn't match CRON_SECRET in Vercel."
+            exit 1
+          fi
+          jq '{checked, up, down, alerts, durationMs}' response.json
+          {
+            echo "### Uptime check"
+            jq -r '"| Site | Result | Response |", "|---|---|---|", (.results[] | "| \(.name) | \(if .ok then "✅ Up" else "🔴 Down: \(.error)" end) | \(.responseMs) ms |")' response.json
+          } >> "$GITHUB_STEP_SUMMARY"

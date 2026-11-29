@@ -30,3 +30,11 @@ describe("isAuthorizedCron", () => {
     expect(isAuthorizedCron(null, undefined, false)).toBe(true);
   });
 });
+
+describe("isAuthorizedCron whitespace", () => {
+  it("ignores a stray newline around a pasted secret", () => {
+    expect(isAuthorizedCron("Bearer abc123", "abc123\n", true)).toBe(true);
+    expect(isAuthorizedCron("Bearer abc123 ", "abc123", true)).toBe(true);
+    expect(isAuthorizedCron("Bearer   ", "  ", true)).toBe(false);
+  });
+});
