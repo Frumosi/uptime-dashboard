@@ -1,45 +1,93 @@
-/* Theme colours: change --brand to restyle the whole site. */
+/* Theme tokens. Change --brand to restyle the whole site. */
 :root {
   --brand: #4f46e5;
   --brand-hover: #4338ca;
   --brand-contrast: #ffffff;
-  --bg: #ffffff;
-  --fg: #0f172a;
-  --muted: #475569;
-  --surface: #f8fafc;
-  --border: #e2e8f0;
+  --brand-soft: rgba(79, 70, 229, 0.08);
+
+  --bg: #f7f8fb;
+  --bg-elevated: #ffffff;
+  --fg: #0b1220;
+  --muted: #5b6577;
+  --subtle: #8a93a5;
+  --surface: #f1f3f8;
+  --border: #e4e7ef;
+  --border-strong: #d3d8e3;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  --grid-line: rgba(15, 23, 42, 0.045);
+
   --chart: #4f46e5;
+
   /* Status colours: reserved for up/down, always shown with a word or icon too. */
   --good: #0aac23;
   --warn: #fbb315;
   --bad: #dc3c3d;
   --none: #94a3b8;
-  --none-bar: #e2e8f0;
+  --none-bar: #e3e7ef;
   --good-text: #006c10;
   --bad-text: #b42318;
+  --warn-text: #8a5a00;
+  --good-soft: rgba(10, 172, 35, 0.1);
+  --bad-soft: rgba(220, 60, 61, 0.1);
+  --warn-soft: rgba(251, 179, 21, 0.14);
+
+  --radius: 16px;
+  --radius-sm: 10px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1020;
-    --fg: #e2e8f0;
-    --muted: #94a3b8;
-    --surface: #131a2e;
-    --border: #1f2a44;
+    --brand: #6366f1;
+    --brand-hover: #818cf8;
+    --brand-soft: rgba(129, 140, 248, 0.12);
+    --bg: #070b14;
+    --bg-elevated: #0d1322;
+    --fg: #e6e9f2;
+    --muted: #97a1b6;
+    --subtle: #6b768c;
+    --surface: #121a2c;
+    --border: #1c2539;
+    --border-strong: #2a3550;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+    --grid-line: rgba(148, 163, 184, 0.06);
     --chart: #818cf8;
-    --none-bar: #253049;
+    --none-bar: #1e2840;
     --good-text: #53c556;
-    --bad-text: #ff6b6b;
+    --bad-text: #ff7a7a;
+    --warn-text: #fbc94d;
+    --good-soft: rgba(83, 197, 86, 0.12);
+    --bad-soft: rgba(255, 107, 107, 0.12);
+    --warn-soft: rgba(251, 179, 21, 0.12);
   }
 }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg); color: var(--fg);
   font-family: var(--font-geist-sans), system-ui, sans-serif; line-height: 1.6;
   min-height: 100vh; display: flex; flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+/* Soft brand glow and a faint grid behind the top of every page. */
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% -10%, var(--brand-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
 }
 main { flex: 1; }
 a { color: var(--brand); }
-h1, h2, h3 { line-height: 1.2; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; }
+code, .mono { font-family: var(--font-geist-mono), ui-monospace, monospace; }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th, td { text-align: left; padding: .7rem .75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--subtle); font-weight: 600; }
+::selection { background: var(--brand); color: #fff; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

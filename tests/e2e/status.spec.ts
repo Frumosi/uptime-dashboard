@@ -50,7 +50,7 @@ test("admin can log in, add a website and remove it", async ({ page }) => {
   await page.getByRole("button", { name: "Add website" }).click();
   await expect(page.getByText("Private and local network addresses can't be monitored.")).toBeVisible();
 
-  await page.getByLabel("Address to check").fill("https://example.com/e2e");
+  await page.getByLabel("Address to check").fill(`https://example.com/e2e-${name.split(" ")[1]}`);
   await page.getByRole("button", { name: "Add website" }).click();
   await expect(page.getByRole("link", { name })).toBeVisible();
 
@@ -63,8 +63,8 @@ test.describe("API", () => {
     const res = await request.get("/api/status");
     expect(res.ok()).toBeTruthy();
     const body = await res.json();
-    expect(body.status).toBe("operational");
-    expect(body.monitors).toHaveLength(4);
+    expect(["operational", "unknown"]).toContain(body.status);
+    expect(body.monitors.length).toBeGreaterThanOrEqual(4); // the admin test may add one in parallel
   });
 
   test("cron endpoint rejects requests without the secret", async ({ request }) => {

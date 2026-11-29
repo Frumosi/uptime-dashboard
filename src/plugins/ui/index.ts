@@ -5,3 +5,4 @@ export { Container } from "./Container";
 export { Footer } from "./Footer";
 export { Hero, Section } from "./Hero";
 export { Navbar } from "./Navbar";
+export { LogoMark } from "./Logo";

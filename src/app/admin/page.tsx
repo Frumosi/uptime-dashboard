@@ -19,8 +19,11 @@ export const metadata = buildMetadata({ title: "Admin", path: "/admin", noIndex:
 export default function AdminPage() {
   return (
     <Section>
-      <div className={styles.panelHead}>
-        <h1 style={{ margin: 0 }}>Manage monitors</h1>
+      <div className={styles.detailHead}>
+        <div>
+          <p className={styles.eyebrow}>Admin</p>
+          <h1 className={styles.pageTitle}>Manage monitors</h1>
+        </div>
         <form action={logout}>
           <Button variant="secondary" type="submit">
             Log out

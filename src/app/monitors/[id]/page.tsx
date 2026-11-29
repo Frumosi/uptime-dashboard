@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LocalTime } from "@/components/LocalTime";
 import { ResponseChart } from "@/components/ResponseChart";
-import { StatusPill } from "@/components/StatusPill";
+import { IconArrowLeft, IconExternal } from "@/components/Icons";
+import { StatusDot, StatusPill } from "@/components/StatusPill";
 import { UptimeBars } from "@/components/UptimeBars";
 import styles from "@/components/status.module.css";
 import { getMonitorDetail, parseRange, RANGES } from "@/lib/monitoring/queries";
@@ -32,13 +33,21 @@ async function MonitorDetail({ params, searchParams }: Pick<PageProps<"/monitors
 
   return (
     <>
-      <div className={styles.monitorHead}>
-        <h1 style={{ margin: 0 }}>{monitor.name}</h1>
-        <StatusPill ok={latest ? latest.ok : null} />
+      <Link href="/" className={styles.backLink}>
+        <IconArrowLeft size={16} /> All systems
+      </Link>
+      <div className={styles.detailHead}>
+        <div>
+          <div className={styles.detailTitle}>
+            <StatusDot ok={latest ? latest.ok : null} />
+            <h1>{monitor.name}</h1>
+          </div>
+          <a href={monitor.url} className={styles.urlChip} rel="noopener noreferrer" target="_blank">
+            {monitor.url} <IconExternal size={13} />
+          </a>
+        </div>
+        <StatusPill ok={latest ? latest.ok : null} size="lg" />
       </div>
-      <a href={monitor.url} className={styles.url} rel="noopener noreferrer" target="_blank">
-        {monitor.url}
-      </a>
 
       <div className={styles.stats}>
         <Stat label="Uptime, 24 hours" value={formatUptime(stats.uptime24h)} />
@@ -79,8 +88,8 @@ async function MonitorDetail({ params, searchParams }: Pick<PageProps<"/monitors
           <ul className={styles.incidents}>
             {incidents.map((i) => (
               <li key={i.id} className={styles.incident}>
-                <span className={i.resolvedAt ? styles.resolved : styles.ongoing}>{i.resolvedAt ? "Resolved" : "Ongoing"}</span>
-                <span className={styles.incidentTitle}>{i.cause}</span>
+                <span className={i.resolvedAt ? styles.badgeResolved : styles.badgeOngoing}>{i.resolvedAt ? "Resolved" : "Ongoing"}</span>
+                <span className={styles.cause}>{i.cause}</span>
                 <span className={styles.muted}>
                   <LocalTime iso={i.startedAt} />
                   {i.resolvedAt && ` · down for ${formatDuration(new Date(i.resolvedAt).getTime() - new Date(i.startedAt).getTime())}`}
@@ -114,7 +123,7 @@ async function MonitorDetail({ params, searchParams }: Pick<PageProps<"/monitors
                     <td>
                       <LocalTime iso={c.checkedAt} />
                     </td>
-                    <td>{c.ok ? "Up" : <span className={styles.badText}>Down: {c.error}</span>}</td>
+                    <td>{c.ok ? <span className={styles.goodText}>Up</span> : <span className={styles.badText}>Down: {c.error}</span>}</td>
                     <td>{c.statusCode ?? "–"}</td>
                     <td>{c.responseMs} ms</td>
                   </tr>
@@ -125,9 +134,6 @@ async function MonitorDetail({ params, searchParams }: Pick<PageProps<"/monitors
         )}
       </section>
 
-      <Link href="/" className={styles.backLink}>
-        ← All systems
-      </Link>
     </>
   );
 }

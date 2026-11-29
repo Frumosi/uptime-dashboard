@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { db } from "@/plugins/database";
 import { averageResponseMs, buildDayBars, percentileMs, uptimeFromRollups, uptimePercent } from "./stats";
 import type { DayBar } from "./stats";
-import type { Check, Incident, Monitor } from "./types";
+import type { Check, DailyRollup, Incident, Monitor } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const HISTORY_DAYS = 90;
@@ -16,12 +16,16 @@ export type MonitorSummary = {
   latest: Check | null;
   bars: DayBar[];
   uptime90: number | null;
+  /** Last 24 hours, for the sparkline: [time ms, response ms or null when down]. */
+  spark: { t: number; ms: number | null; failed: boolean }[];
+  avg24h: number | null;
 };
 
 export async function getStatusOverview(): Promise<{
   monitors: MonitorSummary[];
   incidents: (Incident & { monitorName: string })[];
   lastCheckedAt: string | null;
+  totals: { uptime90: number | null; avgResponseMs: number | null; incidents30d: number; up: number; down: number };
 }> {
   await connection();
   const now = new Date();
@@ -29,26 +33,41 @@ export async function getStatusOverview(): Promise<{
   const [monitors, latest, incidents] = await Promise.all([
     db.monitors.list(),
     db.checks.latest(),
-    db.incidents.list({ limit: 10 }),
+    db.incidents.list({ limit: 50 }),
   ]);
+  const dayAgo = new Date(now.getTime() - DAY_MS);
+  const allRollups: DailyRollup[] = [];
   const summaries = await Promise.all(
     monitors.map(async (monitor) => {
-      const rollups = await db.checks.daily(monitor.id, since);
+      const [rollups, recent] = await Promise.all([db.checks.daily(monitor.id, since), db.checks.since(monitor.id, dayAgo)]);
+      allRollups.push(...rollups);
       return {
         monitor,
         latest: latest.get(monitor.id) ?? null,
         bars: buildDayBars(rollups, HISTORY_DAYS, now),
         uptime90: uptimeFromRollups(rollups),
+        spark: recent.map((c) => ({ t: new Date(c.checkedAt).getTime(), ms: c.ok ? c.responseMs : null, failed: !c.ok })),
+        avg24h: averageResponseMs(recent),
       };
     }),
   );
   const names = new Map(monitors.map((m) => [m.id, m.name]));
   const lastCheckedAt =
     [...latest.values()].map((c) => c.checkedAt).sort().at(-1) ?? null;
+  const latestChecks = summaries.map((m) => m.latest).filter((c): c is Check => c !== null);
+  const monthAgo = new Date(now.getTime() - 30 * DAY_MS).toISOString();
+  const known = incidents.filter((i) => names.has(i.monitorId));
   return {
     monitors: summaries,
-    incidents: incidents.filter((i) => names.has(i.monitorId)).map((i) => ({ ...i, monitorName: names.get(i.monitorId)! })),
+    incidents: known.slice(0, 10).map((i) => ({ ...i, monitorName: names.get(i.monitorId)! })),
     lastCheckedAt,
+    totals: {
+      uptime90: uptimeFromRollups(allRollups),
+      avgResponseMs: averageResponseMs(latestChecks),
+      incidents30d: known.filter((i) => i.startedAt >= monthAgo).length,
+      up: latestChecks.filter((c) => c.ok).length,
+      down: latestChecks.filter((c) => !c.ok).length,
+    },
   };
 }
 

@@ -83,7 +83,7 @@ export function ResponseChart({ points: raw, label }: { points: Point[]; label: 
         {hp && (
           <g pointerEvents="none">
             <line x1={x(hp.t)} x2={x(hp.t)} y1={PAD.top} y2={baseline} className={styles.crosshair} />
-            {hp.ms !== null && <circle cx={x(hp.t)} cy={y(hp.ms)} r={4.5} className={styles.dot} />}
+            {hp.ms !== null && <circle cx={x(hp.t)} cy={y(hp.ms)} r={4.5} className={styles.chartDot} />}
           </g>
         )}
         <rect
