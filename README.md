@@ -46,9 +46,11 @@ flowchart LR
 
 ### Why GitHub Actions for scheduling?
 
-Vercel's free Hobby plan only runs cron jobs **once a day**, which is far too slow for uptime monitoring. Scheduled GitHub Actions workflows are free and unlimited on public repositories, so [`.github/workflows/uptime-check.yml`](.github/workflows/uptime-check.yml) calls the app's protected `/api/cron/check` endpoint every 5 minutes, and each run writes a results table to the workflow summary. `vercel.json` keeps a daily Vercel Cron as a backup.
+Vercel's free Hobby plan only runs cron jobs **once a day**, which is far too slow for uptime monitoring. GitHub Actions is free and unlimited on public repositories, so [`.github/workflows/uptime-check.yml`](.github/workflows/uptime-check.yml) calls the app's protected `/api/cron/check` endpoint, and writes a results table to each run's summary.
 
-Trade-offs, honestly stated: GitHub can delay scheduled runs by a few minutes at busy times, and it pauses schedules in repositories with no activity for 60 days. For a personal status page that's acceptable; a paid setup would use a dedicated scheduler.
+GitHub's `schedule` trigger turned out to be best effort: on this new repo it didn't fire at all for the first couple of hours, and it's known to delay runs at busy times. So each workflow run is a **long-lived poller**: it calls the endpoint every 5 minutes for about 5h45m, then starts its own successor with `workflow_dispatch`. A `concurrency` group guarantees only one poller runs at a time, and the cron schedule stays as a safety net that restarts the chain if it ever breaks. Cancelling a run or disabling the workflow stops it. `vercel.json` keeps a daily Vercel Cron as a last-resort backup.
+
+Trade-off: GitHub pauses scheduled workflows in repositories with no activity for 60 days, so the safety net needs an occasional commit. A paid setup would use a dedicated scheduler.
 
 ### How a check run works
 
