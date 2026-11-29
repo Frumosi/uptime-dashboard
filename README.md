@@ -83,7 +83,7 @@ Daily uptime bars are aggregated in SQL (`group by` UTC day with `count(*) filte
 ## Testing and CI
 
 ```bash
-npm test            # 67 unit tests: checker, retry, SSRF rules, stats, chart maths, alerts, store
+npm test            # 68 unit tests: checker, retry, SSRF rules, stats, chart maths, alerts, store
 npm run test:e2e    # 14 Playwright tests against a production build (desktop + Pixel 7)
 npm run lint
 npm run typecheck
